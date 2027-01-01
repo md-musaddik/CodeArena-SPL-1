@@ -22,10 +22,10 @@ vcpkg_installed/
 *.out
 *.pdb
 *.ilk
-codearena_server
-student_cli
-teacher_cli
-codearena_tests
+/codearena_server
+/student_cli
+/teacher_cli
+/codearena_tests
 
 # Temporary judge/runtime artifacts
 tmp_judge/
