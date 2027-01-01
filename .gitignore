@@ -1,0 +1,47 @@
+# Environment & secrets (NEVER commit real credentials)
+.env
+.env.local
+.env.*.local
+
+# Build directories
+build/
+build_*/
+cmake-build-*/
+out/
+vcpkg_installed/
+
+# Compiled binaries & object files
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.out
+*.pdb
+*.ilk
+codearena_server
+student_cli
+teacher_cli
+codearena_tests
+
+# Temporary judge/runtime artifacts
+tmp_judge/
+judge_work/
+*.log
+
+# IDE & Editor configs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.clangd/
+compile_commands.json
+
+# OS metadata
+.DS_Store
+Thumbs.db
+Desktop.ini

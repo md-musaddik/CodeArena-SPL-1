@@ -1,0 +1,63 @@
+name: Ubuntu GCC Build & Unit Tests
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  cli-and-unit-tests:
+    name: Ubuntu GCC — Common, CLIs & Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ cmake pkg-config nlohmann-json3-dev libgtest-dev
+
+      - name: Configure CMake (CLIs + Tests)
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release \
+                -DCMAKE_CXX_COMPILER=g++ \
+                -DBUILD_SERVER=OFF \
+                -DBUILD_CLI=ON \
+                -DBUILD_TESTS=ON
+
+      - name: Build
+        run: cmake --build build -j"$(nproc)"
+
+      - name: Run Unit & Loopback Tests
+        run: ctest --test-dir build --output-on-failure
+
+  server-build-check:
+    name: Ubuntu GCC — Server Build (mongocxx + OpenSSL)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Server Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ cmake pkg-config libssl-dev libsasl2-dev nlohmann-json3-dev libgtest-dev
+          if apt-cache show libmongocxx-dev >/dev/null 2>&1; then
+            sudo apt-get install -y libmongocxx-dev libbsoncxx-dev
+          else
+            chmod +x scripts/setup_ubuntu.sh
+            ./scripts/setup_ubuntu.sh --driver-only
+          fi
+
+      - name: Configure & Build Full Server
+        run: |
+          cmake -B build_server -DCMAKE_BUILD_TYPE=Release \
+                -DCMAKE_CXX_COMPILER=g++ \
+                -DBUILD_SERVER=ON \
+                -DBUILD_CLI=OFF \
+                -DBUILD_TESTS=OFF
+          cmake --build build_server -j"$(nproc)"
