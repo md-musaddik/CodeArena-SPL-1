@@ -14,11 +14,17 @@ ApplicationServer::ApplicationServer(ServerConfig config)
       userRepo_(dbManager_),
       sessionRepo_(dbManager_),
       activityRepo_(dbManager_),
+      problemRepo_(dbManager_),
+      contestRepo_(dbManager_),
       authMiddleware_(sessionRepo_, userRepo_),
       authService_(config_, userRepo_, sessionRepo_, activityRepo_),
       userService_(userRepo_, sessionRepo_, activityRepo_),
+      problemService_(problemRepo_, contestRepo_, activityRepo_),
+      contestService_(contestRepo_, problemRepo_, activityRepo_),
       authHandler_(authService_, authMiddleware_),
       userHandler_(userService_, authMiddleware_),
+      problemHandler_(problemService_, authMiddleware_),
+      contestHandler_(contestService_, authMiddleware_),
       tcpServer_(config_.serverHost, config_.serverPort) {}
 
 bool ApplicationServer::runSeedOnly(std::string& errorOut) {
@@ -46,6 +52,7 @@ bool ApplicationServer::initialize(bool skipDatabase, std::string& errorOut) {
     registerSystemRoutes();
     if (!skipDatabase) {
         registerAuthAndUserRoutes();
+        registerProblemAndContestRoutes();
     }
 
     tcpServer_.setRequestHandler(
@@ -93,8 +100,12 @@ void ApplicationServer::registerAuthAndUserRoutes() {
     authHandler_.registerRoutes(router_);
     userHandler_.registerRoutes(router_);
     Logger::info("Registered Module 1 Authentication & User Management routes (12 actions).");
+}
 
-    // Module 2 (Sabbir): Register ProblemHandler and ContestHandler actions here.
+void ApplicationServer::registerProblemAndContestRoutes() {
+    problemHandler_.registerRoutes(router_);
+    contestHandler_.registerRoutes(router_);
+    Logger::info("Registered Module 2 Problem & Contest Management routes (18 actions).");
 }
 
 void ApplicationServer::run() {
