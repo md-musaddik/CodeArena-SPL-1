@@ -22,17 +22,17 @@
 - [ ] Install local CMake / `mongocxx` toolchain on all 3 machines & verify full build *(All)*
 
 ### Module 1: Authentication & User Management (Student + Teacher) — **NEXT**
-- [ ] Domain models (`include/common/models/User.hpp`, `Session.hpp`, `ActivityLog.hpp`) *(Sabbir / Musaddik)*
+- [ ] Domain models (`include/common/models/User.hpp`, `Session.hpp`, `ActivityLog.hpp`) *(Sabbir / Musaddik — `User.hpp/.cpp` built & tested; `Session.hpp` & `ActivityLog.hpp` pending)*
 - [ ] Input validators (`include/common/Validators.hpp`) *(Alhadji)*
 - [ ] `PasswordHasher` (OpenSSL PBKDF2-HMAC-SHA256 + random salt + 256-bit session token) *(Musaddik)*
 - [ ] `UserRepository`, `SessionRepository`, `ActivityLogRepository` *(Musaddik)*
 - [ ] `AuthMiddleware`, `AuthService`, `UserService`, `AuthHandler`, `UserHandler`, `SeedRunner` (`--seed`) *(Musaddik)*
-- [ ] `teacher_cli` AuthMenu (invite-code register, login, logout) & UserMgmtMenu *(Sabbir)*
+- [x] `teacher_cli` AuthMenu (invite-code register, login, logout) & UserMgmtMenu *(Sabbir — built cleanly with `-DBUILD_SERVER=OFF`)*
 - [ ] `student_cli` AuthMenu (self-register, login, logout) & ProfileMenu *(Alhadji)*
 - [ ] Module 1 unit & RBAC tests (`test_crypto.cpp`, `test_auth_rbac.cpp`) *(Alhadji)*
 
 ### Module 2: Problem & Contest Management — **NEXT AFTER M1**
-- [ ] Domain models (`include/common/models/Problem.hpp`, `Contest.hpp`) *(Sabbir)*
+- [x] Domain models (`include/common/models/Problem.hpp`, `Contest.hpp`) *(Sabbir — built & verified with `ModelTest`)*
 - [ ] `ProblemRepository`, `ProblemService` (with hidden-test stripping for students), `ProblemHandler` *(Sabbir)*
 - [ ] `ContestRepository`, `ContestService` (CRUD, lifecycle, server clock phase, join, time-gate), `ContestHandler` *(Sabbir)*
 - [ ] Wire `ProblemHandler` & `ContestHandler` in `ApplicationServer` + security audit *(Musaddik)*

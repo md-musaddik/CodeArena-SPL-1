@@ -1,10 +1,7 @@
 #include "common/ConsoleUI.hpp"
-#include "common/IdGenerator.hpp"
-#include "common/ProtocolTypes.hpp"
-#include "common/TimeUtils.hpp"
-#include "network/TCPClient.hpp"
 #include "platform/SocketUtils.hpp"
 #include "platform/TerminalControl.hpp"
+#include "teacher_cli/TeacherApp.hpp"
 
 #include <cstdint>
 #include <iostream>
@@ -19,7 +16,19 @@ int main(int argc, char* argv[]) {
         if (arg == "--host" && i + 1 < argc) {
             host = argv[++i];
         } else if (arg == "--port" && i + 1 < argc) {
-            port = static_cast<std::uint16_t>(std::stoi(argv[++i]));
+            try {
+                const std::string portArg = argv[++i];
+                std::size_t idx = 0;
+                const int parsed = std::stoi(portArg, &idx);
+                if (idx != portArg.size() || parsed <= 0 || parsed > 65535) {
+                    codearena::ui::ConsoleUI::printError("Port must be between 1 and 65535.");
+                    return 1;
+                }
+                port = static_cast<std::uint16_t>(parsed);
+            } catch (...) {
+                codearena::ui::ConsoleUI::printError("Invalid --port value.");
+                return 1;
+            }
         } else if (arg == "--help" || arg == "-h") {
             std::cout << "Usage: teacher_cli [--host 127.0.0.1] [--port 8080]\n";
             return 0;
@@ -33,55 +42,6 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    codearena::ui::ConsoleUI::clearScreen();
-    codearena::ui::ConsoleUI::printBanner(
-        "CODEARENA — TEACHER / INSTRUCTOR CLI (v0.1.0)",
-        "Target Server: " + host + ":" + std::to_string(port));
-
-    codearena::network::TCPClient client(host, port);
-    std::string err;
-    if (!client.connectToServer(err)) {
-        codearena::ui::ConsoleUI::printError("Cannot connect to server: " + err);
-        return 1;
-    }
-    codearena::ui::ConsoleUI::printSuccess("Connected to CodeArena server.");
-
-    bool running = true;
-    while (running) {
-        std::cout << "\n--- Teacher CLI (Module 0 Foundation) ---\n"
-                  << "1. Ping Server (Health Check)\n"
-                  << "2. Register as Instructor (Invite Code) [Module 1 — Next]\n"
-                  << "3. Login as Instructor / Admin          [Module 1 — Next]\n"
-                  << "0. Exit\n";
-
-        const int choice = codearena::ui::ConsoleUI::promptMenuChoice("Select option: ", 0, 3);
-        if (choice == 0) {
-            running = false;
-        } else if (choice == 1) {
-            codearena::protocol::RequestPacket req;
-            req.requestId = codearena::IdGenerator::nextRequestId();
-            req.action = codearena::protocol::Action::kPing;
-
-            auto resp = client.sendRequest(req, err);
-            if (!resp.has_value()) {
-                codearena::ui::ConsoleUI::printError("Ping failed: " + err);
-                break;
-            }
-            if (resp->isOk()) {
-                const auto serverUtc = resp->data.value("serverTimeUtc", std::int64_t{0});
-                const bool dbOk = resp->data.value("dbConnected", false);
-                codearena::ui::ConsoleUI::printSuccess(
-                    "Server alive | DB Connected: " + std::string(dbOk ? "YES" : "NO") +
-                    " | Server Time: " + codearena::TimeUtils::formatLocalDateTime(serverUtc));
-            } else {
-                codearena::ui::ConsoleUI::printError(resp->message);
-            }
-        } else {
-            codearena::ui::ConsoleUI::printWarning("Module 1 (AuthMenu & UserMgmtMenu) will plug in here.");
-        }
-    }
-
-    client.disconnect();
-    codearena::ui::ConsoleUI::printInfo("Disconnected from CodeArena. Goodbye!");
-    return 0;
+    codearena::teacher_cli::TeacherApp app(host, port);
+    return app.run();
 }
