@@ -90,6 +90,8 @@ if(BUILD_CLI)
         src/teacher_cli/TeacherApp.cpp
         src/teacher_cli/AuthMenu.cpp
         src/teacher_cli/UserMgmtMenu.cpp
+        src/teacher_cli/ProblemMenu.cpp
+        src/teacher_cli/ContestMenu.cpp
     )
     target_link_libraries(teacher_cli PRIVATE codearena_common)
 endif()
@@ -124,14 +126,20 @@ if(BUILD_SERVER)
         src/database/UserRepository.cpp
         src/database/SessionRepository.cpp
         src/database/ActivityLogRepository.cpp
+        src/database/ProblemRepository.cpp
+        src/database/ContestRepository.cpp
         src/server/PasswordHasher.cpp
         src/server/AuthMiddleware.cpp
         src/server/SeedRunner.cpp
         src/server/RequestRouter.cpp
         src/server/services/AuthService.cpp
         src/server/services/UserService.cpp
+        src/server/services/ProblemService.cpp
+        src/server/services/ContestService.cpp
         src/server/handlers/AuthHandler.cpp
         src/server/handlers/UserHandler.cpp
+        src/server/handlers/ProblemHandler.cpp
+        src/server/handlers/ContestHandler.cpp
         src/server/ApplicationServer.cpp
     )
     target_link_libraries(codearena_server PRIVATE
@@ -152,7 +160,6 @@ if(BUILD_TESTS)
     endif()
     add_subdirectory(tests)
 
-feature/m1-models-and-teacher-cli
     add_executable(codearena_model_tests
         tests/unit/test_models.cpp
     )
@@ -176,5 +183,4 @@ feature/m1-models-and-teacher-cli
         include(GoogleTest)
         gtest_discover_tests(codearena_crypto_tests)
     endif()
-develop
 endif()

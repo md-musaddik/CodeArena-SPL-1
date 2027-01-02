@@ -5,6 +5,8 @@
 #include "common/ProtocolTypes.hpp"
 #include "common/TimeUtils.hpp"
 #include "teacher_cli/AuthMenu.hpp"
+#include "teacher_cli/ContestMenu.hpp"
+#include "teacher_cli/ProblemMenu.hpp"
 #include "teacher_cli/UserMgmtMenu.hpp"
 
 #include <cctype>
@@ -177,6 +179,8 @@ void TeacherApp::showPreLoginMenu() {
 void TeacherApp::showAuthenticatedDashboard() {
     AuthMenu authMenu(*this);
     UserMgmtMenu userMgmtMenu(*this);
+    ProblemMenu problemMenu(*this);
+    ContestMenu contestMenu(*this);
 
     const auto& user = *currentUser_;
     const std::string deptDisplay = user.department.empty() ? "N/A" : user.department;
@@ -188,8 +192,8 @@ void TeacherApp::showAuthenticatedDashboard() {
     ui::ConsoleUI::printBanner("CODEARENA — TEACHER DASHBOARD", subtitle);
     std::cout << "1. User Management (List / Create / Suspend / Reset Password)\n"
               << "2. My Profile & Change Password\n"
-              << "3. Problem Management [Coming in Module 2]\n"
-              << "4. Contest Management [Coming in Module 2]\n"
+              << "3. Problem Management (Problems & Test Cases)\n"
+              << "4. Contest Management (Contests, Problems & Roster)\n"
               << "5. Ping Server (Health Check)\n"
               << "6. Logout\n"
               << "0. Exit\n";
@@ -203,10 +207,10 @@ void TeacherApp::showAuthenticatedDashboard() {
             userMgmtMenu.showProfileMenu();
             break;
         case 3:
-            ui::ConsoleUI::printWarning("Problem Management will be available in Module 2.");
+            problemMenu.showProblemMenu();
             break;
         case 4:
-            ui::ConsoleUI::printWarning("Contest Management will be available in Module 2.");
+            contestMenu.showContestMenu();
             break;
         case 5:
             handlePing();
