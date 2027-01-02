@@ -45,6 +45,9 @@ set(COMMON_SOURCES
     src/common/IdGenerator.cpp
     src/common/ProtocolCodec.cpp
     src/common/ConsoleUI.cpp
+    src/common/models/User.cpp
+    src/common/models/Problem.cpp
+    src/common/models/Contest.cpp
     src/network/TCPClient.cpp
     src/network/TCPServer.cpp
 )
@@ -84,6 +87,9 @@ if(BUILD_CLI)
 
     add_executable(teacher_cli
         src/teacher_cli/main.cpp
+        src/teacher_cli/TeacherApp.cpp
+        src/teacher_cli/AuthMenu.cpp
+        src/teacher_cli/UserMgmtMenu.cpp
     )
     target_link_libraries(teacher_cli PRIVATE codearena_common)
 endif()
@@ -146,6 +152,17 @@ if(BUILD_TESTS)
     endif()
     add_subdirectory(tests)
 
+feature/m1-models-and-teacher-cli
+    add_executable(codearena_model_tests
+        tests/unit/test_models.cpp
+    )
+    target_link_libraries(codearena_model_tests PRIVATE
+        codearena_common
+        GTest::gtest_main
+    )
+    include(GoogleTest)
+    gtest_discover_tests(codearena_model_tests)
+
     if(BUILD_SERVER)
         add_executable(codearena_crypto_tests
             tests/unit/test_crypto.cpp
@@ -159,4 +176,5 @@ if(BUILD_TESTS)
         include(GoogleTest)
         gtest_discover_tests(codearena_crypto_tests)
     endif()
+develop
 endif()
