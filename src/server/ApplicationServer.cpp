@@ -3,12 +3,33 @@
 #include "common/Logger.hpp"
 #include "common/ProtocolTypes.hpp"
 #include "common/TimeUtils.hpp"
+#include "server/SeedRunner.hpp"
+
+#include <utility>
 
 namespace codearena::server {
 
 ApplicationServer::ApplicationServer(ServerConfig config)
     : config_(std::move(config)),
+      userRepo_(dbManager_),
+      sessionRepo_(dbManager_),
+      activityRepo_(dbManager_),
+      authMiddleware_(sessionRepo_, userRepo_),
+      authService_(config_, userRepo_, sessionRepo_, activityRepo_),
+      userService_(userRepo_, sessionRepo_, activityRepo_),
+      authHandler_(authService_, authMiddleware_),
+      userHandler_(userService_, authMiddleware_),
       tcpServer_(config_.serverHost, config_.serverPort) {}
+
+bool ApplicationServer::runSeedOnly(std::string& errorOut) {
+    if (!dbManager_.connect(config_.mongodbUri, config_.dbName, errorOut)) {
+        return false;
+    }
+    if (!dbManager_.ensureIndexes(errorOut)) {
+        return false;
+    }
+    return SeedRunner::seedInitialAdmin(config_, userRepo_, errorOut);
+}
 
 bool ApplicationServer::initialize(bool skipDatabase, std::string& errorOut) {
     if (!skipDatabase) {
@@ -23,6 +44,9 @@ bool ApplicationServer::initialize(bool skipDatabase, std::string& errorOut) {
     }
 
     registerSystemRoutes();
+    if (!skipDatabase) {
+        registerAuthAndUserRoutes();
+    }
 
     tcpServer_.setRequestHandler(
         [this](const protocol::RequestPacket& req, const std::string& peerIp) {
@@ -30,9 +54,22 @@ bool ApplicationServer::initialize(bool skipDatabase, std::string& errorOut) {
         });
 
     tcpServer_.setDisconnectHandler(
-        [](const std::string& /*lastToken*/, const std::string& peerIp) {
+        [this, skipDatabase](const std::string& lastToken, const std::string& peerIp) {
             Logger::info("Active session disconnected abruptly from " + peerIp);
-            // Module 6 hook: persist UNEXPECTED_DISCONNECT event in activity_logs.
+            if (skipDatabase || !dbManager_.isConnected() || lastToken.empty()) {
+                return;
+            }
+            if (auto sess = sessionRepo_.findByToken(lastToken); sess.has_value()) {
+                std::string username;
+                if (auto user = userRepo_.findByUserId(sess->userId); user.has_value()) {
+                    username = user->username;
+                }
+                activityRepo_.logBestEffort(
+                    sess->userId,
+                    username,
+                    "UNEXPECTED_DISCONNECT",
+                    "Client TCP connection dropped without logout from " + peerIp);
+            }
         });
 
     return tcpServer_.bindAndStart(errorOut);
@@ -50,9 +87,14 @@ void ApplicationServer::registerSystemRoutes() {
             };
             return protocol::ResponsePacket::ok(req.requestId, "pong", std::move(data));
         });
+}
 
-    // Module 1 (Musaddik): Register AuthHandler and UserHandler actions here.
-    // Module 2 (Sabbir):   Register ProblemHandler and ContestHandler actions here.
+void ApplicationServer::registerAuthAndUserRoutes() {
+    authHandler_.registerRoutes(router_);
+    userHandler_.registerRoutes(router_);
+    Logger::info("Registered Module 1 Authentication & User Management routes (12 actions).");
+
+    // Module 2 (Sabbir): Register ProblemHandler and ContestHandler actions here.
 }
 
 void ApplicationServer::run() {
