@@ -121,7 +121,17 @@ if(BUILD_SERVER)
     add_executable(codearena_server
         src/server/main.cpp
         src/database/DatabaseManager.cpp
+        src/database/UserRepository.cpp
+        src/database/SessionRepository.cpp
+        src/database/ActivityLogRepository.cpp
+        src/server/PasswordHasher.cpp
+        src/server/AuthMiddleware.cpp
+        src/server/SeedRunner.cpp
         src/server/RequestRouter.cpp
+        src/server/services/AuthService.cpp
+        src/server/services/UserService.cpp
+        src/server/handlers/AuthHandler.cpp
+        src/server/handlers/UserHandler.cpp
         src/server/ApplicationServer.cpp
     )
     target_link_libraries(codearena_server PRIVATE
@@ -132,7 +142,7 @@ if(BUILD_SERVER)
 endif()
 
 # ---------------------------------------------------------------------------
-# Target 5: GoogleTest Suite
+# Target 5: GoogleTest Suites
 # ---------------------------------------------------------------------------
 if(BUILD_TESTS)
     enable_testing()
@@ -142,6 +152,7 @@ if(BUILD_TESTS)
     endif()
     add_subdirectory(tests)
 
+feature/m1-models-and-teacher-cli
     add_executable(codearena_model_tests
         tests/unit/test_models.cpp
     )
@@ -151,4 +162,19 @@ if(BUILD_TESTS)
     )
     include(GoogleTest)
     gtest_discover_tests(codearena_model_tests)
+
+    if(BUILD_SERVER)
+        add_executable(codearena_crypto_tests
+            tests/unit/test_crypto.cpp
+            src/server/PasswordHasher.cpp
+        )
+        target_link_libraries(codearena_crypto_tests PRIVATE
+            codearena_common
+            OpenSSL::Crypto
+            GTest::gtest_main
+        )
+        include(GoogleTest)
+        gtest_discover_tests(codearena_crypto_tests)
+    endif()
+develop
 endif()

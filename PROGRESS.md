@@ -21,6 +21,7 @@
 - [ ] Provision shared MongoDB Atlas M0 cluster & distribute `.env` to team *(Musaddik — manual cloud setup)*
 - [ ] Install local CMake / `mongocxx` toolchain on all 3 machines & verify full build *(All)*
 
+feature/m1-models-and-teacher-cli
 ### Module 1: Authentication & User Management (Student + Teacher) — **NEXT**
 - [ ] Domain models (`include/common/models/User.hpp`, `Session.hpp`, `ActivityLog.hpp`) *(Sabbir / Musaddik — `User.hpp/.cpp` built & tested; `Session.hpp` & `ActivityLog.hpp` pending)*
 - [ ] Input validators (`include/common/Validators.hpp`) *(Alhadji)*
@@ -28,8 +29,18 @@
 - [ ] `UserRepository`, `SessionRepository`, `ActivityLogRepository` *(Musaddik)*
 - [ ] `AuthMiddleware`, `AuthService`, `UserService`, `AuthHandler`, `UserHandler`, `SeedRunner` (`--seed`) *(Musaddik)*
 - [x] `teacher_cli` AuthMenu (invite-code register, login, logout) & UserMgmtMenu *(Sabbir — built cleanly with `-DBUILD_SERVER=OFF`)*
+
+### Module 1: Authentication & User Management (Student + Teacher) — **IN PROGRESS**
+- [ ] Domain models (`include/common/models/User.hpp`, `Session.hpp`, `ActivityLog.hpp`) *(Sabbir / Musaddik)*
+- [ ] Input validators (`include/common/Validators.hpp`) *(Alhadji)*
+- [x] `PasswordHasher` (OpenSSL PBKDF2-HMAC-SHA256 100k iterations + 16B random salt + 32B random session token + `CRYPTO_memcmp`) *(Musaddik)*
+- [x] `UserRepository`, `SessionRepository` (BSON Date TTL), `ActivityLogRepository` *(Musaddik)*
+- [x] `AuthMiddleware`, `AuthService`, `UserService`, `AuthHandler`, `UserHandler`, `SeedRunner` (`--seed`), and all 12 Module 1 server routes registered in `ApplicationServer` *(Musaddik)*
+- [x] Crypto unit tests (`tests/unit/test_crypto.cpp`) passing in `ctest` *(Musaddik)*
+- [ ] `teacher_cli` AuthMenu (invite-code register, login, logout) & UserMgmtMenu *(Sabbir)*
+develop
 - [ ] `student_cli` AuthMenu (self-register, login, logout) & ProfileMenu *(Alhadji)*
-- [ ] Module 1 unit & RBAC tests (`test_crypto.cpp`, `test_auth_rbac.cpp`) *(Alhadji)*
+- [ ] Module 1 integration & RBAC tests (`test_auth_rbac.cpp`) *(Alhadji)*
 
 ### Module 2: Problem & Contest Management — **NEXT AFTER M1**
 - [x] Domain models (`include/common/models/Problem.hpp`, `Contest.hpp`) *(Sabbir — built & verified with `ModelTest`)*
